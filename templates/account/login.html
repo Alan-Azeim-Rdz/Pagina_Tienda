@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #171a21;
+            color: white;
+        }
+
+        .login-container {
+            max-width: 400px;
+            margin: auto;
+            padding: 50px;
+            background-color: #2a475e;
+            border-radius: 10px;
+        }
+
+        .login-container h1 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-control {
+            background-color: #1b2838;
+            color: white;
+            border: 1px solid #444;
+        }
+
+        .btn-primary {
+            background-color: #5d9f35;
+            border-color: #5d9f35;
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .footer-text a {
+            color: #66c0f4;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container mt-5">
+        <h1>Iniciar sesión</h1>
+
+        {# Bloque para mostrar errores generales (por ejemplo, credenciales inválidas) #}
+        {% if error %}
+            <div class="alert alert-danger" role="alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {# Si quieres mostrar varios errores, puedes usar una lista "errors" #}
+        {% if errors %}
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    {% for e in errors %}
+                        <li>{{ e }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('account.login') }}">
+            {# CSRF token, si usas Flask-WTF #}
+            {% if csrf_token %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label for="Correo">Correo Electrónico</label>
+                <input
+                    id="Correo"
+                    name="correo"
+                    type="email"
+                    class="form-control"
+                    value="{{ request.form.get('correo', '') }}"
+                    required
+                >
+                {# Mensaje de error específico para correo (opcional) #}
+                {% if field_errors and field_errors.get('correo') %}
+                    <span class="text-danger">
+                        {{ field_errors.get('correo') }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="Contrasena">Contraseña</label>
+                <input
+                    id="Contrasena"
+                    name="contrasena"
+                    type="password"
+                    class="form-control"
+                    required
+                >
+                {% if field_errors and field_errors.get('contrasena') %}
+                    <span class="text-danger">
+                        {{ field_errors.get('contrasena') }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+        </form>
+
+        <div class="d-flex justify-content-center mt-4">
+            <div>
+                <h5 class="text-center">O bien con un código QR</h5>
+                <img class="qr-code"
+                     src="https://api.qrcode-monkey.com/tmp/dc14314db0e067db6ecec8626fffe513.svg?1765186011862"
+                     alt="QR Code"
+                     style="max-width: 150px; width: 100%; height: auto;">
+            </div>
+        </div>
+
+        <div class="footer-text">
+            <p>
+                ¿Tu primera vez en Steam?
+                <a href="{{ url_for('account.register') }}">Crea una cuenta</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.2/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.11/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

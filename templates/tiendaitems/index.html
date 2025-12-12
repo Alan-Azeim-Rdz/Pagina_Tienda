@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container-max-width mt-4">
+    <h2 class="text-start mb-4 text-light-steam">Tienda de Items</h2>
+
+    <div class="row mb-3 align-items-center">
+        <div class="col-12">
+            <form method="get" class="search-bar-steam p-2 d-flex align-items-center">
+                
+                <input type="text"
+                       name="searchString"
+                       class="form-control form-control-sm me-2 steam-input"
+                       placeholder="Buscar por nombre"
+                       value="{{ search_string or '' }}" />
+
+                <select name="filterRareza"
+                        class="form-select form-select-sm steam-input me-2"
+                        style="width: 150px;">
+                    <option value="">-- Rareza (Todos) --</option>
+                    <option value="1" {% if filter_rareza == 1 %}selected{% endif %}>Común (1)</option>
+                    <option value="2" {% if filter_rareza == 2 %}selected{% endif %}>Raro (2)</option>
+                    <option value="3" {% if filter_rareza == 3 %}selected{% endif %}>Épico (3)</option>
+                    <option value="4" {% if filter_rareza == 4 %}selected{% endif %}>Legendario (4)</option>
+                    <option value="5" {% if filter_rareza == 5 %}selected{% endif %}>Mítico (5)</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card bg-dark border-0 shadow-lg">
+        <div class="card-body">
+            {% if not items or items|length == 0 %}
+                <div class="text-center text-light-steam-soft py-4">
+                    <h5>No se encontraron items.</h5>
+                    <p class="mb-0">Ajusta tu búsqueda por nombre o tu filtro de rareza.</p>
+                </div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped table-hover align-middle custom-table">
+                        <thead class="bg-darker-steam">
+                            <tr>
+                                <th>Nombre del Producto</th>
+                                <th>Rareza</th>
+                                <th>Precio</th>
+                                <th>Juego Origen</th>
+                                <th>Categoría</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.ProductoNombre }}</td>
+                                <td>{{ item.ItemRareza }}</td>
+                                <td>
+                                    {{ "{:,.2f}".format(item.ProductoPrecio) }}
+                                </td>
+                                <td>{{ item.JuegoOrigenNombre }}</td>
+                                <td>{{ item.CategoriaNombre }}</td>
+                                <td>
+                                    <form action="{{ url_for('carrito.agregar') }}"
+                                          method="post"
+                                          class="d-inline">
+                                        <input type="hidden" name="idProducto" value="{{ item.ProductoId }}">
+                                        <input type="hidden" name="origen" value="TiendaItems">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            Agregar a cesta
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('tienda_items.index',
+                                            pageNumber=current_page-1,
+                                            searchString=search_string,
+                                            filterRareza=filter_rareza) }}"
+                           class="btn btn-secondary btn-sm">
+                            Anterior
+                        </a>
+                    {% else %}
+                        <span class="btn btn-secondary btn-sm disabled">Anterior</span>
+                    {% endif %}
+
+                    <div class="d-flex align-items-center">
+                        <span class="text-light-steam-soft me-2">
+                            Página {{ current_page }} de {{ total_pages }}
+                        </span>
+                    </div>
+
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('tienda_items.index',
+                                            pageNumber=current_page+1,
+                                            searchString=search_string,
+                                            filterRareza=filter_rareza) }}"
+                           class="btn btn-secondary btn-sm">
+                            Siguiente
+                        </a>
+                    {% else %}
+                        <span class="btn btn-secondary btn-sm disabled">Siguiente</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

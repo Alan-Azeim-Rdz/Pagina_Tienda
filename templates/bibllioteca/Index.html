@@ -1,0 +1,160 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container-max-width mt-4">
+    <h2 class="text-start mb-4 text-light-steam">📚 Mi Biblioteca de Productos (Juegos y DLCs)</h2>
+
+    <div class="row mb-3 align-items-center">
+        <div class="col-12">
+            <form action="{{ url_for('biblioteca.index') }}" method="get" class="search-bar-steam p-2 d-flex align-items-center">
+                <input type="text"
+                       name="SearchString"
+                       class="form-control form-control-sm me-2 steam-input"
+                       placeholder="Buscar por Nombre del Producto..."
+                       value="{{ filtros.SearchString or '' }}">
+
+                <input type="hidden" name="filterTipoProducto" value="{{ filtros.filterTipoProducto or '' }}">
+                <input type="hidden" name="filterDesarrolladora" value="{{ filtros.filterDesarrolladora or '' }}">
+                <input type="hidden" name="filterDistribuidora" value="{{ filtros.filterDistribuidora or '' }}">
+                <input type="hidden" name="filterGenero" value="{{ filtros.filterGenero or '' }}">
+
+                <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+                <a href="{{ url_for('biblioteca.index') }}" class="btn btn-outline-secondary btn-sm ms-2">Limpiar Búsqueda</a>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <!-- Sidebar filtros -->
+        <div class="col-md-3">
+            <div class="sidebar-filter p-3">
+                <h5 class="text-white mb-3">Filtrar Productos</h5>
+
+                <form action="{{ url_for('biblioteca.index') }}" method="get">
+                    <input type="hidden" name="SearchString" value="{{ filtros.SearchString or '' }}">
+
+                    <!-- Tipo -->
+                    <div class="filter-section mb-4">
+                        <h6 class="text-light-steam-soft mb-2">Tipo de Producto</h6>
+                        <select name="filterTipoProducto" class="form-control steam-input">
+                            <option value="">Todos</option>
+                            <option value="Juego" {% if filtros.filterTipoProducto == "Juego" %}selected{% endif %}>Juego</option>
+                            <option value="DLC" {% if filtros.filterTipoProducto == "DLC" %}selected{% endif %}>DLC</option>
+                        </select>
+                    </div>
+
+                    <!-- Desarrolladora -->
+                    <div class="filter-section mb-4">
+                        <h6 class="text-light-steam-soft mb-2">Desarrolladora</h6>
+                        <input type="text" name="filterDesarrolladora" class="form-control steam-input"
+                               value="{{ filtros.filterDesarrolladora or '' }}">
+                    </div>
+
+                    <!-- Distribuidora -->
+                    <div class="filter-section mb-4">
+                        <h6 class="text-light-steam-soft mb-2">Distribuidora</h6>
+                        <input type="text" name="filterDistribuidora" class="form-control steam-input"
+                               value="{{ filtros.filterDistribuidora or '' }}">
+                    </div>
+
+                    <!-- Género -->
+                    <div class="filter-section mb-4">
+                        <h6 class="text-light-steam-soft mb-2">Género</h6>
+                        <input type="text" name="filterGenero" class="form-control steam-input"
+                               value="{{ filtros.filterGenero or '' }}">
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Aplicar Filtros</button>
+
+                    <a href="{{ url_for('biblioteca.index', SearchString=filtros.SearchString) }}"
+                       class="btn btn-outline-light btn-sm w-100 mt-2">
+                        Limpiar Filtros
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabla principal -->
+        <div class="col-md-9">
+            <div class="table-responsive">
+                <table class="table table-dark table-striped table-hover shadow-lg custom-table">
+                    <thead class="bg-darker-steam">
+                        <tr>
+                            <th>
+                                <a href="{{ url_for('biblioteca.index', sortOrder=sort.NombreSortParm, **filtros) }}"
+                                   class="text-light-steam-soft">Nombre del Producto</a>
+                            </th>
+                            <th>
+                                <a href="{{ url_for('biblioteca.index', sortOrder=sort.TipoSortParm, **filtros) }}"
+                                   class="text-light-steam-soft">Tipo</a>
+                            </th>
+                            <th>
+                                <a href="{{ url_for('biblioteca.index', sortOrder=sort.DesarrolladoraSortParm, **filtros) }}"
+                                   class="text-light-steam-soft">Desarrolladora</a>
+                            </th>
+                            <th>
+                                <a href="{{ url_for('biblioteca.index', sortOrder=sort.DistribuidoraSortParm, **filtros) }}"
+                                   class="text-light-steam-soft">Distribuidora</a>
+                            </th>
+                            <th>
+                                <a href="{{ url_for('biblioteca.index', sortOrder=sort.GeneroSortParm, **filtros) }}"
+                                   class="text-light-steam-soft">Género</a>
+                            </th>
+                            <th>
+                                <a href="{{ url_for('biblioteca.index', sortOrder=sort.FechaAdquisicionSortParm, **filtros) }}"
+                                   class="text-light-steam-soft">Adquirido</a>
+                            </th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in productos %}
+                        <tr>
+                            <td class="text-start">{{ item.nombre }}</td>
+                            <td>{{ item.tipo }}</td>
+                            <td>{{ item.desarrolladora }}</td>
+                            <td>{{ item.distribuidora }}</td>
+                            <td>{{ item.genero }}</td>
+                            <td>{{ item.fecha_adquisicion.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                {% if item.es_activo %}
+                                <form action="{{ url_for('biblioteca.reembolso') }}" method="post"
+                                      onsubmit="return confirm('¿Seguro que deseas solicitar el reembolso de este producto?');">
+                                    <input type="hidden" name="idProducto" value="{{ item.id_producto }}">
+                                    {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Solicitar reembolso</button>
+                                </form>
+                                {% endif %}
+
+                                <a href="#" class="btn btn-sm btn-success">Jugar / Instalar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <a class="btn btn-secondary btn-sm {% if not pagination.has_prev %}disabled{% endif %}"
+                   href="{{ url_for('biblioteca.index', pageNumber=pagination.page - 1, **filtros) }}">
+                    Anterior
+                </a>
+
+                <span class="text-light-steam-soft">
+                    Página {{ pagination.page }} de {{ pagination.total_pages }}
+                </span>
+
+                <a class="btn btn-secondary btn-sm {% if not pagination.has_next %}disabled{% endif %}"
+                   href="{{ url_for('biblioteca.index', pageNumber=pagination.page + 1, **filtros) }}">
+                    Siguiente
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

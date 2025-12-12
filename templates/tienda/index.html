@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container-max-width mt-4">
+    <h2 class="text-start mb-4 text-light-steam">Tienda de Juegos y DLCs</h2>
+
+    <!-- Barra de Búsqueda -->
+    <div class="row mb-3 align-items-center">
+        <div class="col-12">
+            <form action="{{ url_for('tienda.index') }}"
+                  method="get"
+                  class="search-bar-steam p-2 d-flex align-items-center">
+                <input type="text"
+                       name="SearchString"
+                       class="form-control form-control-sm me-2 steam-input"
+                       placeholder="Buscar por nombre..."
+                       value="{{ current_filter or '' }}">
+                <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="sidebar-filter p-3">
+                <h5 class="text-white mb-3">Filtrar por...</h5>
+                <form action="{{ url_for('tienda.index') }}" method="get">
+                    <!-- Filtro por Desarrolladora -->
+                    <div class="filter-section mb-4">
+                        <h6 class="text-light-steam-soft mb-2">Desarrolladora</h6>
+                        <input type="text"
+                               name="filterDesarrolladora"
+                               class="form-control"
+                               placeholder="Buscar desarrolladora"
+                               value="{{ current_filter_desarrolladora or '' }}" />
+                    </div>
+
+                    <!-- Filtro por Distribuidora -->
+                    <div class="filter-section mb-4">
+                        <h6 class="text-light-steam-soft mb-2">Distribuidora</h6>
+                        <input type="text"
+                               name="filterDistribuidora"
+                               class="form-control"
+                               placeholder="Buscar distribuidora"
+                               value="{{ current_filter_distribuidora or '' }}" />
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                        Aplicar Filtros
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="table-responsive">
+                <table class="table table-dark table-striped table-hover shadow-lg custom-table">
+                    <thead class="bg-darker-steam">
+                        <tr>
+                            <th>Nombre del Producto</th>
+                            <th>Precio</th>
+                            <th>Fecha de Creación</th>
+                            <th>Desarrolladora</th>
+                            <th>Distribuidora</th>
+                            <th>Género</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="text-start">{{ item.nombre }}</td>
+                            <td>{{ "{:,.2f}".format(item.precio) }}</td>
+                            <td>
+                                {{ item.fecha_creacion.strftime("%d/%m/%Y") if item.fecha_creacion else "" }}
+                            </td>
+                            <td>{{ item.desarrolladora }}</td>
+                            <td>{{ item.distribuidora }}</td>
+                            <td>{{ item.genero }}</td>
+                            <td>
+                                <form action="{{ url_for('carrito.agregar') }}"
+                                      method="post"
+                                      class="d-inline">
+                                    <input type="hidden" name="idProducto" value="{{ item.id_producto }}">
+                                    <input type="hidden" name="origen" value="Tienda">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Agregar a cesta
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginado -->
+            <div class="d-flex justify-content-between align-items-center">
+                {% if current_page > 1 %}
+                    <a href="{{ url_for('tienda.index',
+                                        pageNumber=current_page-1,
+                                        SearchString=current_filter,
+                                        sortOrder=current_sort,
+                                        filterDistribuidora=current_filter_distribuidora,
+                                        filterDesarrolladora=current_filter_desarrolladora) }}"
+                       class="btn btn-secondary btn-sm">
+                        Anterior
+                    </a>
+                {% else %}
+                    <span class="btn btn-secondary btn-sm disabled">Anterior</span>
+                {% endif %}
+
+                <div class="d-flex align-items-center">
+                    <span class="text-light-steam-soft me-2">
+                        Página {{ current_page }} de {{ total_pages }}
+                    </span>
+                </div>
+
+                {% if current_page < total_pages %}
+                    <a href="{{ url_for('tienda.index',
+                                        pageNumber=current_page+1,
+                                        SearchString=current_filter,
+                                        sortOrder=current_sort,
+                                        filterDistribuidora=current_filter_distribuidora,
+                                        filterDesarrolladora=current_filter_desarrolladora) }}"
+                       class="btn btn-secondary btn-sm">
+                        Siguiente
+                    </a>
+                {% else %}
+                    <span class="btn btn-secondary btn-sm disabled">Siguiente</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #171a21;
+            color: white;
+        }
+
+        .register-container {
+            max-width: 500px;
+            margin: auto;
+            padding: 40px;
+            background-color: #2a475e;
+            border-radius: 10px;
+        }
+
+        .register-container h1 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-control {
+            background-color: #1b2838;
+            color: white;
+            border: 1px solid #444;
+        }
+
+        .btn-primary {
+            background-color: #5d9f35;
+            border-color: #5d9f35;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .footer-text a {
+            color: #66c0f4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <h1>Crear una cuenta</h1>
+
+        {# Mensaje de errores generales (por ejemplo: "completa todos los campos") #}
+        {% if error %}
+            <div class="alert alert-danger" role="alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {# Lista de errores más detallados (opcional) #}
+        {% if errors %}
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    {% for e in errors %}
+                        <li>{{ e }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('account.register') }}">
+            {# CSRF token si usas Flask-WTF #}
+            {% if csrf_token %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" name="nombre" class="form-control"
+                       value="{{ request.form.get('nombre', '') }}">
+                {% if field_errors and field_errors.get('nombre') %}
+                    <span class="text-danger">{{ field_errors.get('nombre') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="apellido_p">Apellido paterno</label>
+                <input id="apellido_p" name="apellido_p" class="form-control"
+                       value="{{ request.form.get('apellido_p', '') }}">
+                {% if field_errors and field_errors.get('apellido_p') %}
+                    <span class="text-danger">{{ field_errors.get('apellido_p') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="apellido_m">Apellido materno</label>
+                <input id="apellido_m" name="apellido_m" class="form-control"
+                       value="{{ request.form.get('apellido_m', '') }}">
+                {% if field_errors and field_errors.get('apellido_m') %}
+                    <span class="text-danger">{{ field_errors.get('apellido_m') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" class="form-control" type="email"
+                       value="{{ request.form.get('correo', '') }}">
+                {% if field_errors and field_errors.get('correo') %}
+                    <span class="text-danger">{{ field_errors.get('correo') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input id="contrasena" name="contrasena" class="form-control" type="password">
+                {% if field_errors and field_errors.get('contrasena') %}
+                    <span class="text-danger">{{ field_errors.get('contrasena') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="confirmar_contrasena">Confirmar contraseña</label>
+                <input id="confirmar_contrasena" name="confirmar_contrasena" class="form-control" type="password">
+                {% if field_errors and field_errors.get('confirmar_contrasena') %}
+                    <span class="text-danger">{{ field_errors.get('confirmar_contrasena') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono</label>
+                <input id="telefono" name="telefono" class="form-control"
+                       value="{{ request.form.get('telefono', '') }}">
+                {% if field_errors and field_errors.get('telefono') %}
+                    <span class="text-danger">{{ field_errors.get('telefono') }}</span>
+                {% endif %}
+            </div>
+
+            <hr />
+            <h5 class="mb-3">Dirección</h5>
+
+            <div class="form-group">
+                <label for="calle">Calle</label>
+                <input id="calle" name="calle" class="form-control"
+                       value="{{ request.form.get('calle', '') }}">
+                {% if field_errors and field_errors.get('calle') %}
+                    <span class="text-danger">{{ field_errors.get('calle') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="colonia">Colonia</label>
+                <input id="colonia" name="colonia" class="form-control"
+                       value="{{ request.form.get('colonia', '') }}">
+                {% if field_errors and field_errors.get('colonia') %}
+                    <span class="text-danger">{{ field_errors.get('colonia') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="ciudad">Ciudad</label>
+                <input id="ciudad" name="ciudad" class="form-control"
+                       value="{{ request.form.get('ciudad', '') }}">
+                {% if field_errors and field_errors.get('ciudad') %}
+                    <span class="text-danger">{{ field_errors.get('ciudad') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="codigo_postal">Código Postal</label>
+                <input id="codigo_postal" name="codigo_postal" class="form-control"
+                       value="{{ request.form.get('codigo_postal', '') }}">
+                {% if field_errors and field_errors.get('codigo_postal') %}
+                    <span class="text-danger">{{ field_errors.get('codigo_postal') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <input id="estado" name="estado" class="form-control"
+                       value="{{ request.form.get('estado', '') }}">
+                {% if field_errors and field_errors.get('estado') %}
+                    <span class="text-danger">{{ field_errors.get('estado') }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="pais">País</label>
+                <input id="pais" name="pais" class="form-control"
+                       value="{{ request.form.get('pais', '') }}">
+                {% if field_errors and field_errors.get('pais') %}
+                    <span class="text-danger">{{ field_errors.get('pais') }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+        </form>
+
+        <div class="footer-text">
+            <p>
+                ¿Ya tienes una cuenta?
+                <a href="{{ url_for('account.login') }}">Inicia sesión</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.2/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.11/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

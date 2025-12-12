@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Error - Steam OG{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4">
+        <i class="fas fa-exclamation-circle" style="color: #ff4444;"></i> Error
+    </h1>
+    <p class="lead">Ha ocurrido un error en la solicitud.</p>
+    <p class="text-muted">Request ID: {{ request_id }}</p>
+    <a href="{{ url_for('home.index') }}" class="btn btn-primary mt-3">
+        <i class="fas fa-home"></i> Volver al Inicio
+    </a>
+</div>
+{% endblock %}
